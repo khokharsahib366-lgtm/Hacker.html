@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Hacker Typer Simulation Demo</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: #020604;
+    color: #00ff66;
+    font-family: Consolas, monospace;
+    overflow: hidden;
+  }
+  .banner {
+    background: #ffcc00;
+    color: #000;
+    text-align: center;
+    padding: 8px;
+    font-weight: bold;
+    font-size: 14px;
+    letter-spacing: 1px;
+  }
+  .layout {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    height: calc(100vh - 40px);
+  }
+  .terminal {
+    padding: 15px;
+    overflow: hidden;
+    border-right: 1px solid #00ff6644;
+  }
+  #screen {
+    white-space: pre-wrap;
+    font-size: 14px;
+    line-height: 1.45;
+    height: 100%;
+    overflow: hidden;
+  }
+  .cursor {
+    display: inline-block;
+    width: 9px;
+    height: 18px;
+    background: #00ff66;
+    animation: blink 0.8s infinite;
+    vertical-align: middle;
+  }
+  @keyframes blink { 50% { opacity: 0; } }
+  .side {
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    overflow: hidden;
+  }
+  .panel {
+    border: 1px solid #00ff6644;
+    padding: 10px;
+    background: #001108;
+    min-height: 0;
+  }
+  .panel h3 {
+    margin: 0 0 8px;
+    font-size: 13px;
+    color: #66ff99;
+    border-bottom: 1px solid #00ff6633;
+    padding-bottom: 4px;
+  }
+  canvas {
+    width: 100%;
+    height: 150px;
+    background: #000;
+    display: block;
+  }
+  .emails, .codes {
+    font-size: 12px;
+    line-height: 1.5;
+    overflow: hidden;
+  }
+  .email {
+    border-left: 2px solid #00ff66;
+    padding-left: 6px;
+    margin-bottom: 8px;
+    color: #aaffcc;
+  }
+  .progress {
+    height: 8px;
+    background: #003311;
+    margin-top: 8px;
+  }
+  .bar {
+    height: 100%;
+    width: 0%;
+    background: #00ff66;
+    transition: width 0.3s;
+  }
+  .small { font-size: 11px; color: #66aa77; }
+</style>
+</head>
+<body>
+
+<div class="banner">
+  SIMULATION DEMO — YE ASLI HACKING NAHI HAI — SIRF EDUCATIONAL/PRANK
+</div>
+
+<div class="layout">
+  <div class="terminal">
+    <div id="screen"></div>
+    <span class="cursor"></span>
+  </div>
+
+  <div class="side">
+    <div class="panel">
+      <h3>FAKE TARGET MAP</h3>
+      <canvas id="map" width="400" height="180"></canvas>
+      <div class="small">Random simulation dots only</div>
+    </div>
+
+    <div class="panel">
+      <h3>FAKE EMAIL INTERCEPT</h3>
+      <div class="emails" id="emails"></div>
+    </div>
+
+    <div class="panel">
+      <h3>FAKE CODE STREAM</h3>
+      <div class="codes" id="codes"></div>
+      <div class="progress"><div class="bar" id="bar"></div></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const screen = document.getElementById("screen");
+const emails = document.getElementById("emails");
+const codes = document.getElementById("codes");
+const bar = document.getElementById("bar");
+
+const snippets = [
+`[root@simulation]# scan --target demo_host
+> port 22 open (fake)
+> port 80 open (fake)
+> port 443 open (fake)
+> simulation only...`,
+`def fake_scan(host):
+    print("Scanning", host)
+    return {"status": "simulated"}`,
+`[+] injecting fake payload...
+[+] bypassing fake firewall...
+[+] done. no real system touched.`,
+`SELECT user, token FROM demo_table
+WHERE access = 'simulated';`,
+`#include <iostream>
+int main() {
+  std::cout << "SIMULATION";
+  return 0;
+}`,
+`[!] WARNING: This is a visual demo only.
+[!] No real network access is performed.`,
+`crypto.simulate("AES-256", "demo-key");
+trace.route("127.0.0.1", "demo-node");`,
+`[root@simulation]# decrypt --fake
+key: 0xDEMO0000
+result: access_denied_simulation`
+];
+
+const fakeEmails = [
+  ["admin@demo.local", "Password reset (fake)", "SIMULATION ONLY"],
+  ["user@example.test", "Invoice #DEMO-102", "Not a real email"],
+  ["security@simulation.test", "Alert: demo login", "Fake alert"],
+  ["support@example.invalid", "Ticket #0000", "Demo data"]
+];
+
+let count = 0;
+
+function addLine(text) {
+  screen.textContent += text + "\n";
+  const lines = screen.textContent.split("\n");
+  if (lines.length > 80) {
+    screen.textContent = lines.slice(-80).join("\n");
+  }
+  screen.scrollTop = screen.scrollHeight;
+}
+
+function randomSnippet() {
+  return snippets[Math.floor(Math.random() * snippets.length)];
+}
+
+function addEmail() {
+  const e = fakeEmails[Math.floor(Math.random() * fakeEmails.length)];
+  const div = document.createElement("div");
+  div.className = "email";
+  div.textContent = `${e[0]}\n${e[1]}\n[${e[2]}]`;
+  emails.prepend(div);
+  while (emails.children.length > 4) emails.lastChild.remove();
+}
+
+function addCode() {
+  const line = randomSnippet().split("\n")[0];
+  const div = document.createElement("div");
+  div.textContent = "> " + line;
+  codes.prepend(div);
+  while (codes.children.length > 7) codes.lastChild.remove();
+}
+
+document.addEventListener("keydown", (event) => {
+  if (event.key.length === 1 || event.key === "Enter") {
+    event.preventDefault();
+    count++;
+    addLine(randomSnippet());
+    if (count % 5 === 0) addEmail();
+    if (count % 3 === 0) addCode();
+    bar.style.width = (count % 100) + "%";
+  }
+});
+
+// Fake map simulation
+const canvas = document.getElementById("map");
+const ctx = canvas.getContext("2d");
+const points = Array.from({length: 18}, () => ({
+  x: Math.random() * canvas.width,
+  y: Math.random() * canvas.height,
+  r: 1 + Math.random() * 2
+}));
+
+function drawMap() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.fillStyle = "#00ff66";
+  points.forEach((p, i) => {
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+    ctx.fill();
+    if (i % 4 === 0) {
+      ctx.strokeStyle = "#00ff6644";
+      ctx.beginPath();
+      ctx.moveTo(p.x, p.y);
+      ctx.lineTo(
+        points[(i + 5) % points.length].x,
+        points[(i + 5) % points.length].y
+      );
+      ctx.stroke();
+    }
+  });
+  ctx.fillStyle = "#66aa77";
+  ctx.font = "10px monospace";
+  ctx.fillText("SIMULATION MAP — NOT REAL", 10, canvas.height - 10);
+}
+setInterval(drawMap, 900);
+drawMap();
+
+// Initial lines
+addLine("HACKER TYPER SIMULATION STARTED");
+addLine("Type anything... fake code will appear.");
+addLine("NOTE: This is not real hacking.");
+</script>
+</body>
+</html>
